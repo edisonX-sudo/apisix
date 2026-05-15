@@ -294,7 +294,12 @@ function _M.get_body(max_size, ctx)
     do
         local var = ctx and ctx.var or ngx.var
         local content_length = tonumber(var.http_content_length)
+        local method = var.request_method
         if (var.server_protocol == "HTTP/2.0" or var.server_protocol == "HTTP/3.0")
+            and method ~= "GET"
+            and method ~= "HEAD"
+            and method ~= "DELETE"
+            and method ~= "OPTIONS"
             and not content_length then
             return nil, "HTTP2/HTTP3 request without a Content-Length header"
         end
